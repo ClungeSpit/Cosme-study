@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="化粧品検定">
+<meta name="theme-color" content="#c9637a">
+<title>化粧品検定 Study Plan</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    background: #faf8f9;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #c9637a 0%, #5b6fa8 100%);
+    color: white;
+    padding: 56px 20px 22px;
+  }
+  .header-eyebrow { font-size: 10px; letter-spacing: 3px; opacity: 0.8; text-transform: uppercase; margin-bottom: 5px; }
+  .header-title { font-size: 24px; font-weight: 700; margin-bottom: 3px; }
+  .header-sub { font-size: 13px; opacity: 0.88; margin-bottom: 18px; }
+  .overall-bar-wrap { background: rgba(255,255,255,0.28); border-radius: 8px; height: 8px; margin-bottom: 7px; }
+  .overall-bar-fill { background: white; border-radius: 8px; height: 8px; width: 0%; transition: width 0.4s; }
+  .overall-label { font-size: 12px; opacity: 0.85; }
+
+  /* PHASE TABS */
+  .phase-tabs {
+    display: flex;
+    gap: 10px;
+    padding: 16px 16px 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .phase-tabs::-webkit-scrollbar { display: none; }
+
+  .phase-tab {
+    flex: 0 0 auto;
+    min-width: 110px;
+    border-radius: 14px;
+    padding: 12px 16px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .phase-tab-title { font-size: 20px; font-weight: 700; line-height: 1; margin-bottom: 3px; }
+  .phase-tab-sub { font-size: 11px; opacity: 0.75; margin-bottom: 8px; }
+  .phase-tab-bar-wrap { border-radius: 4px; height: 4px; margin-bottom: 4px; }
+  .phase-tab-bar-fill { border-radius: 4px; height: 4px; transition: width 0.4s; }
+  .phase-tab-pct { font-size: 10px; opacity: 0.8; }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 12px; padding: 6px 16px 12px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #666; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+
+  /* WEEKS */
+  .weeks-container { padding: 0 14px 16px; }
+
+  .week-card {
+    background: white;
+    border-radius: 14px;
+    margin-bottom: 10px;
+    border: 1.5px solid #ececec;
+    overflow: hidden;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+  }
+
+  .week-header {
+    display: flex;
+    align-items: center;
+    padding: 13px 14px;
+    cursor: pointer;
+    gap: 11px;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .week-header:active { opacity: 0.85; }
+
+  .week-badge {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .week-info { flex: 1; min-width: 0; }
+  .week-dates { font-size: 11px; color: #999; margin-bottom: 2px; }
+  .week-label { font-size: 13px; font-weight: 600; line-height: 1.35; }
+  .week-bar-wrap { margin-top: 6px; background: #f0f0f0; border-radius: 4px; height: 3px; }
+  .week-bar-fill { border-radius: 4px; height: 3px; transition: width 0.3s; }
+  .week-meta { font-size: 11px; color: #bbb; flex-shrink: 0; text-align: center; min-width: 36px; }
+  .week-chevron { font-size: 9px; display: block; margin-top: 4px; }
+
+  /* SESSIONS */
+  .sessions-list { border-top: 1px solid #f2f2f2; }
+
+  .session-row {
+    display: flex;
+    align-items: center;
+    padding: 13px 14px;
+    border-bottom: 1px solid #f8f8f8;
+    cursor: pointer;
+    gap: 11px;
+    transition: background 0.12s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .session-row:active { background: #f5f5f5 !important; }
+  .session-row:last-child { border-bottom: none; }
+
+  .session-check {
+    width: 24px; height: 24px;
+    border-radius: 7px;
+    border: 2px solid #ddd;
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: white;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .session-content { flex: 1; min-width: 0; }
+  .session-title { font-size: 13px; line-height: 1.4; transition: all 0.15s; }
+  .session-page { font-size: 11px; color: #ccc; margin-top: 2px; }
+
+  .session-tag {
+    font-size: 10px; font-weight: 600;
+    padding: 3px 8px; border-radius: 6px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* FOOTER */
+  .footer-guide {
+    margin: 4px 14px 32px;
+    background: white;
+    border-radius: 14px;
+    padding: 18px;
+    border: 1.5px solid #ececec;
+    font-size: 12px;
+    color: #555;
+    line-height: 2;
+  }
+  .footer-guide-title { font-weight: 700; font-size: 13px; color: #222; margin-bottom: 6px; }
+  .footer-note { margin-top: 12px; font-weight: 600; color: #333; font-size: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Study Curriculum</div>
+  <div class="header-title">日本化粧品検定</div>
+  <div class="header-sub">2級 + 1級 &nbsp;·&nbsp; Exam: November 29, 2026</div>
+  <div class="overall-bar-wrap">
+    <div class="overall-bar-fill" id="overall-bar"></div>
+  </div>
+  <div class="overall-label" id="overall-label">Loading...</div>
+</div>
+
+<div class="phase-tabs" id="phase-tabs"></div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#5b6fa8"></div>New</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#c9637a"></div>Quiz</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#2e7d32"></div>Review</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#9e9e9e"></div>Rest</div>
+</div>
+
+<div class="weeks-container" id="weeks-container"></div>
+
+<div class="footer-guide">
+  <div class="footer-guide-title">📖 Per-Session Formula (1 hr)</div>
+  <div>1. 📸 Translate page → English for comprehension (15 min)</div>
+  <div>2. 📖 Read in Japanese with understanding (20 min)</div>
+  <div>3. ✏️ Take notes in Japanese — key terms (15 min)</div>
+  <div>4. 🧠 AI quiz in Japanese on the session's content (10 min)</div>
+  <div class="footer-note">⏱ 3-Session Day = 3 pages max.<br>Take a 15–20 min break between sessions.</div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+var PHASES = [
+  {
+    id:"2kyu", label:"2級", color:"#c9637a", bg:"#fff0f3", accent:"#f8d7e0",
+    weeks:[
+      {week:1,  dates:"Jun 11–13", label:"Part 01 続き — 真皮の構造としくみ", sessions:[
+        {page:34,title:"真皮の構造としくみ",i:1},
+        {page:35,title:"真皮の構造としくみ (続き)",i:1},
+        {page:36,title:"真皮の構造としくみ (続き)",i:1}
+      ]},
+      {week:2,  dates:"Jun 16–20", label:"Part 01 続き — 皮膚の付属器官・皮膚の作用", sessions:[
+        {page:37,title:"真皮の構造としくみ (続き)",i:1},
+        {page:38,title:"皮膚の付属器官",i:1},
+        {page:39,title:"皮膚の付属器官 (続き)",i:1},
+        {page:40,title:"皮膚の作用",i:1},
+        {page:41,title:"皮膚の作用 (続き)",i:1}
+      ]},
+      {week:3,  dates:"Jun 23–27", label:"Part 01 復習 + Part 02 — 肌タイプ", sessions:[
+        {page:42,title:"皮膚の作用 (続き) + Part 01 復習",i:2},
+        {page:43,title:"肌タイプとは？",i:1},
+        {page:44,title:"肌タイプと見分け方",i:1},
+        {page:45,title:"肌タイプと見分け方 (続き)",i:1},
+        {page:46,title:"肌タイプと見分け方 (続き)",i:1}
+      ]},
+      {week:4,  dates:"Jun 30–Jul 4", label:"Part 03 — 乾燥・ニキビ開始", sessions:[
+        {page:47,title:"Part 02 復習 + クイズ",i:2},
+        {page:49,title:"肌悩み：乾燥",i:1},
+        {page:50,title:"乾燥 (続き)",i:1},
+        {page:51,title:"乾燥 (続き)",i:1},
+        {page:52,title:"乾燥 (続き)",i:1}
+      ]},
+      {week:5,  dates:"Jul 7–11", label:"Part 03 — 乾燥完了・ニキビ", sessions:[
+        {page:53,title:"乾燥 (続き)",i:1},
+        {page:54,title:"乾燥 まとめ + クイズ",i:2},
+        {page:56,title:"ニキビ（尋常性ざ瘡）",i:1},
+        {page:57,title:"ニキビ (続き)",i:1},
+        {page:58,title:"ニキビ (続き)",i:1}
+      ]},
+      {week:6,  dates:"Jul 14–18", label:"Part 03 — ニキビ完了・肌荒れ", sessions:[
+        {page:59,title:"ニキビ (続き)",i:1},
+        {page:60,title:"ニキビ まとめ + クイズ",i:2},
+        {page:65,title:"肌荒れ",i:1},
+        {page:66,title:"肌荒れ (続き)",i:1},
+        {page:67,title:"肌荒れ (続き)",i:1}
+      ]},
+      {week:7,  dates:"Jul 21–25", label:"Part 03 — 肌荒れ完了・毛穴", sessions:[
+        {page:68,title:"肌荒れ (続き)",i:1},
+        {page:69,title:"肌荒れ まとめ + クイズ",i:2},
+        {page:70,title:"毛穴",i:1},
+        {page:71,title:"毛穴 (続き)",i:1},
+        {page:72,title:"毛穴 (続き)",i:1}
+      ]},
+      {week:8,  dates:"Jul 28–Aug 1", label:"Part 03 — 毛穴完了・シミ", sessions:[
+        {page:73,title:"毛穴 まとめ + クイズ",i:2},
+        {page:74,title:"シミ",i:1},
+        {page:75,title:"シミ (続き)",i:1},
+        {page:76,title:"シミ (続き)",i:1},
+        {page:77,title:"シミ (続き)",i:1}
+      ]},
+      {week:9,  dates:"Aug 4–8", label:"Part 03 — シミ完了・くすみ・くま", sessions:[
+        {page:78,title:"シミ まとめ + クイズ",i:2},
+        {page:80,title:"くすみ",i:1},
+        {page:81,title:"くすみ (続き)",i:1},
+        {page:84,title:"くま",i:1},
+        {page:85,title:"くま (続き)",i:1}
+      ]},
+      {week:10, dates:"Aug 11–15", label:"Part 03 — シワ・たるみ", sessions:[
+        {page:86,title:"くま まとめ + クイズ",i:2},
+        {page:88,title:"シワ・たるみ",i:1},
+        {page:89,title:"シワ・たるみ (続き)",i:1},
+        {page:90,title:"シワ・たるみ (続き)",i:1},
+        {page:91,title:"シワ・たるみ (続き)",i:1}
+      ]},
+      {week:11, dates:"Aug 18–22", label:"Part 03 総復習 + Part 04 開始", sessions:[
+        {page:92,title:"シワ・たるみ まとめ + クイズ",i:2},
+        {page:93,title:"Part 03 総復習 クイズ",i:2},
+        {page:98,title:"骨格に合わせたメイクアップ",i:1},
+        {page:99,title:"メイクアップ (続き)",i:1},
+        {page:100,title:"メイクアップ (続き)",i:1}
+      ]},
+      {week:12, dates:"Aug 25–29", label:"Part 04 — ベースメイク・ポイントメイク", sessions:[
+        {page:101,title:"ベースメイクアップテクニック",i:1},
+        {page:102,title:"ベースメイク (続き)",i:1},
+        {page:103,title:"ベースメイク (続き)",i:1},
+        {page:110,title:"ポイントメイクアップテクニック",i:1},
+        {page:111,title:"ポイントメイク (続き)",i:1}
+      ]},
+      {week:13, dates:"Sep 1–5", label:"Part 04 — パーソナルカラー + 復習", sessions:[
+        {page:115,title:"ポイントメイク まとめ",i:1},
+        {page:120,title:"パーソナルカラー",i:1},
+        {page:125,title:"パーソナルカラー (続き)",i:1},
+        {page:131,title:"パーソナルカラー まとめ",i:1},
+        {page:132,title:"Part 04 総復習 + クイズ",i:2}
+      ]},
+      {week:14, dates:"Sep 8–12", label:"Part 05 — 肌を劣化させる要因", sessions:[
+        {page:137,title:"外的要因：空気の乾燥",i:1},
+        {page:139,title:"外的要因：空気の汚れ",i:1},
+        {page:141,title:"外的要因：紫外線",i:1},
+        {page:142,title:"紫外線 (続き)",i:1},
+        {page:143,title:"紫外線 (続き)",i:1}
+      ]},
+      {week:15, dates:"Sep 15–19", label:"Part 05 — 内的要因", sessions:[
+        {page:154,title:"内的要因：加齢",i:1},
+        {page:155,title:"内的要因：食生活の乱れ",i:1},
+        {page:156,title:"内的要因：代謝不良",i:1},
+        {page:157,title:"内的要因：ホルモンバランスの乱れ",i:1},
+        {page:162,title:"内的要因：ストレス",i:1}
+      ]},
+      {week:16, dates:"Sep 22–26", label:"Part 05 完了 + Part 06 開始", sessions:[
+        {page:166,title:"外的＋内的要因：酸化",i:1},
+        {page:169,title:"外的＋内的要因：糖化",i:1},
+        {page:170,title:"Part 05 復習 + クイズ",i:2},
+        {page:171,title:"生活習慣美容：睡眠",i:1},
+        {page:172,title:"睡眠 (続き)",i:1}
+      ]},
+      {week:17, dates:"Sep 29–Oct 3", label:"Part 06 — 食事・運動・入浴", sessions:[
+        {page:173,title:"睡眠 まとめ",i:1},
+        {page:176,title:"食事と飲み物",i:1},
+        {page:177,title:"食事と飲み物 (続き)",i:1},
+        {page:180,title:"食事 まとめ + 運動",i:1},
+        {page:184,title:"運動・入浴",i:1}
+      ]},
+      {week:18, dates:"Oct 6–10", label:"Part 07 — 筋肉・ツボ・リンパ + 2級 総復習", sessions:[
+        {page:185,title:"Part 06 復習 + クイズ",i:2},
+        {page:191,title:"筋肉（表情筋）",i:1},
+        {page:196,title:"顔のツボ",i:1},
+        {page:198,title:"リンパ",i:1},
+        {page:200,title:"Part 07 復習 + クイズ",i:2}
+      ]},
+      {week:19, dates:"Oct 13–17", label:"🌸 2級 全体総復習", sessions:[
+        {page:0,title:"2級 総復習：Part 01–02 クイズ",i:3},
+        {page:0,title:"2級 総復習：Part 03 クイズ",i:3},
+        {page:0,title:"2級 総復習：Part 04 クイズ",i:3},
+        {page:0,title:"2級 総復習：Part 05–07 クイズ",i:3},
+        {page:0,title:"2級 弱点補強",i:3}
+      ]}
+    ]
+  },
+  {
+    id:"1kyu", label:"1級", color:"#5b6fa8", bg:"#f0f2ff", accent:"#d8dcf5",
+    weeks:[
+      {week:20, dates:"Oct 20–24", label:"Part 01 — 化粧の歴史", sessions:[
+        {page:21,title:"化粧の歴史",i:1},
+        {page:22,title:"化粧の歴史 (続き)",i:1},
+        {page:23,title:"化粧の歴史 (続き)",i:1},
+        {page:24,title:"化粧の歴史 (続き)",i:1},
+        {page:25,title:"化粧の歴史 まとめ + クイズ",i:2}
+      ]},
+      {week:21, dates:"Oct 27–31", label:"Part 02 — 化粧品の原料", sessions:[
+        {page:30,title:"化粧品の原料",i:1},
+        {page:31,title:"化粧品の原料 (続き)",i:1},
+        {page:32,title:"化粧品の原料 (続き)",i:1},
+        {page:33,title:"化粧品の原料 (続き)",i:1},
+        {page:34,title:"化粧品の原料 (続き)",i:1}
+      ]},
+      {week:22, dates:"Nov 3–7", label:"Part 02 完了 + Part 03 — スキンケア・UVケア", sessions:[
+        {page:35,title:"化粧品の原料 まとめ + クイズ",i:2},
+        {page:47,title:"スキンケア化粧品",i:1},
+        {page:48,title:"スキンケア化粧品 (続き)",i:1},
+        {page:49,title:"スキンケア化粧品 (続き)",i:1},
+        {page:50,title:"スキンケア化粧品 (続き)",i:1}
+      ]},
+      {week:23, dates:"Nov 10–14", label:"Part 03 — メイクアップ・ボディケア・ヘアケア・ネイル", sessions:[
+        {page:73, title:"男性用・UVケア化粧品",i:1},
+        {page:81, title:"メイクアップ化粧品",i:1},
+        {page:113,title:"ボディケア・ハンドケア化粧品",i:1},
+        {page:144,title:"ヘアケア化粧品",i:1},
+        {page:159,title:"ネイル化粧品 + Part 03 クイズ",i:2}
+      ]},
+      {week:24, dates:"Nov 17–18", label:"Part 04 & 05 — ルール・官能評価", sessions:[
+        {page:195,title:"化粧品にまつわるルール Part 04",i:1},
+        {page:235,title:"化粧品の官能評価 Part 05",i:1},
+        {page:0,  title:"1級 Part 04–05 クイズ",i:2}
+      ]}
+    ]
+  },
+  {
+    id:"review", label:"復習", color:"#2e7d32", bg:"#f0fff4", accent:"#c8f0cc",
+    weeks:[
+      {week:25, dates:"Nov 19–28", label:"🎯 最終復習 10日間", sessions:[
+        {page:0,title:"Day 1: 2級 Part 01–02 完全復習",i:3},
+        {page:0,title:"Day 2: 2級 Part 03 完全復習",i:3},
+        {page:0,title:"Day 3: 2級 Part 04–05 完全復習",i:3},
+        {page:0,title:"Day 4: 2級 Part 06–07 完全復習",i:3},
+        {page:0,title:"Day 5: 1級 Part 01–02 完全復習",i:3},
+        {page:0,title:"Day 6: 1級 Part 03 完全復習",i:3},
+        {page:0,title:"Day 7: 1級 Part 03 続き 完全復習",i:3},
+        {page:0,title:"Day 8: 1級 Part 04 完全復習",i:3},
+        {page:0,title:"Day 9: 1級 Part 05 + 弱点補強",i:3},
+        {page:0,title:"Day 10: 軽い見直しのみ — 休む！",i:0}
+      ]}
+    ]
+  }
+];
+
+var INTENSITY = {
+  0:{label:"Rest",   color:"#9e9e9e",bg:"#f5f5f5"},
+  1:{label:"New",    color:"#5b6fa8",bg:"#e8eaf6"},
+  2:{label:"Quiz",   color:"#c9637a",bg:"#fce4ec"},
+  3:{label:"Review", color:"#2e7d32",bg:"#e8f5e9"}
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+var progress = {};
+var activePhase = "2kyu";
+var expandedWeeks = {};
+expandedWeeks["2kyu-0"] = true;
+
+function loadProgress() {
+  try {
+    var raw = localStorage.getItem("cosme_v2");
+    if (raw) progress = JSON.parse(raw);
+  } catch(e) { progress = {}; }
+}
+function saveProgress() {
+  try { localStorage.setItem("cosme_v2", JSON.stringify(progress)); } catch(e) {}
+}
+
+// ── COUNTS ────────────────────────────────────────────────────────────────────
+function totalAll() {
+  var n = 0;
+  for (var p = 0; p < PHASES.length; p++)
+    for (var w = 0; w < PHASES[p].weeks.length; w++)
+      n += PHASES[p].weeks[w].sessions.length;
+  return n;
+}
+function doneAll() {
+  var n = 0;
+  var keys = Object.keys(progress);
+  for (var k = 0; k < keys.length; k++) if (progress[keys[k]]) n++;
+  return n;
+}
+function donePhase(phase) {
+  var n = 0;
+  for (var w = 0; w < phase.weeks.length; w++)
+    for (var s = 0; s < phase.weeks[w].sessions.length; s++)
+      if (progress[phase.id+"-"+w+"-"+s]) n++;
+  return n;
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  renderHeader();
+  renderTabs();
+  renderWeeks();
+}
+
+function renderHeader() {
+  var total = totalAll(), done = doneAll();
+  var pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById("overall-bar").style.width = pct + "%";
+  document.getElementById("overall-label").textContent =
+    done + " / " + total + " sessions complete · " + pct + "%";
+}
+
+function renderTabs() {
+  var container = document.getElementById("phase-tabs");
+  container.innerHTML = "";
+  for (var pi = 0; pi < PHASES.length; pi++) {
+    (function(phase) {
+      var total = 0;
+      for (var w = 0; w < phase.weeks.length; w++) total += phase.weeks[w].sessions.length;
+      var done = donePhase(phase);
+      var pct  = total ? Math.round(done/total*100) : 0;
+      var isActive = phase.id === activePhase;
+
+      var tab = document.createElement("div");
+      tab.className = "phase-tab";
+      tab.style.background   = isActive ? phase.color : "white";
+      tab.style.color        = isActive ? "white" : "#333";
+      tab.style.borderColor  = phase.color;
+      tab.style.boxShadow    = isActive ? "0 2px 8px rgba(0,0,0,0.15)" : "none";
+
+      var barBg   = isActive ? "rgba(255,255,255,0.35)" : "#f0f0f0";
+      var barFill = isActive ? "white" : phase.color;
+
+      tab.innerHTML =
+        '<div class="phase-tab-title">'+phase.label+'</div>'+
+        '<div class="phase-tab-sub">'+total+' sessions</div>'+
+        '<div class="phase-tab-bar-wrap" style="background:'+barBg+'">'+
+          '<div class="phase-tab-bar-fill" style="width:'+pct+'%;background:'+barFill+'"></div>'+
+        '</div>'+
+        '<div class="phase-tab-pct">'+pct+'% done</div>';
+
+      tab.addEventListener("click", function() {
+        activePhase = phase.id;
+        render();
+      });
+      container.appendChild(tab);
+    })(PHASES[pi]);
+  }
+}
+
+function renderWeeks() {
+  var container = document.getElementById("weeks-container");
+  container.innerHTML = "";
+  var phase = null;
+  for (var pi = 0; pi < PHASES.length; pi++) {
+    if (PHASES[pi].id === activePhase) { phase = PHASES[pi]; break; }
+  }
+  if (!phase) return;
+
+  for (var wi = 0; wi < phase.weeks.length; wi++) {
+    (function(week, wi) {
+      var weekKey = phase.id + "-" + wi;
+      var weekDone  = 0;
+      for (var s = 0; s < week.sessions.length; s++)
+        if (progress[phase.id+"-"+wi+"-"+s]) weekDone++;
+      var weekTotal = week.sessions.length;
+      var weekPct   = weekTotal ? Math.round(weekDone/weekTotal*100) : 0;
+      var isOpen    = !!expandedWeeks[weekKey];
+      var allDone   = weekDone === weekTotal;
+
+      // Card
+      var card = document.createElement("div");
+      card.className = "week-card";
+      if (allDone) card.style.borderColor = phase.accent;
+
+      // Header
+      var header = document.createElement("div");
+      header.className = "week-header";
+      header.style.background = allDone ? phase.accent : "white";
+      header.innerHTML =
+        '<div class="week-badge" style="background:'+phase.color+'">W'+week.week+'</div>'+
+        '<div class="week-info">'+
+          '<div class="week-dates">'+week.dates+'</div>'+
+          '<div class="week-label">'+week.label+'</div>'+
+          '<div class="week-bar-wrap">'+
+            '<div class="week-bar-fill" style="width:'+weekPct+'%;background:'+phase.color+'"></div>'+
+          '</div>'+
+        '</div>'+
+        '<div class="week-meta">'+
+          weekDone+'/'+weekTotal+
+          '<span class="week-chevron">'+(isOpen?"▲":"▼")+'</span>'+
+        '</div>';
+
+      header.addEventListener("click", function() {
+        expandedWeeks[weekKey] = !expandedWeeks[weekKey];
+        render();
+      });
+      card.appendChild(header);
+
+      // Sessions
+      if (isOpen) {
+        var list = document.createElement("div");
+        list.className = "sessions-list";
+        for (var si = 0; si < week.sessions.length; si++) {
+          (function(session, si) {
+            var key    = phase.id+"-"+wi+"-"+si;
+            var isDone = !!progress[key];
+            var iStyle = INTENSITY[session.i];
+
+            var row = document.createElement("div");
+            row.className = "session-row";
+            row.style.background = isDone ? "#f6fff7" : "white";
+
+            var checkBorder = isDone ? phase.color : "#ddd";
+            var checkBg     = isDone ? phase.color : "white";
+            var titleColor  = isDone ? "#aaa" : "#1a1a1a";
+            var titleDeco   = isDone ? "line-through" : "none";
+
+            row.innerHTML =
+              '<div class="session-check" style="border-color:'+checkBorder+';background:'+checkBg+'">'+(isDone?"✓":"")+'</div>'+
+              '<div class="session-content">'+
+                '<div class="session-title" style="color:'+titleColor+';text-decoration:'+titleDeco+'">'+session.title+'</div>'+
+                (session.page > 0 ? '<div class="session-page">p.'+session.page+'</div>' : '')+
+              '</div>'+
+              '<div class="session-tag" style="color:'+iStyle.color+';background:'+iStyle.bg+'">'+iStyle.label+'</div>';
+
+            row.addEventListener("click", function() {
+              progress[key] = !progress[key];
+              saveProgress();
+              render();
+            });
+            list.appendChild(row);
+          })(week.sessions[si], si);
+        }
+        card.appendChild(list);
+      }
+
+      container.appendChild(card);
+    })(phase.weeks[wi], wi);
+  }
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+loadProgress();
+render();
+</script>
+</body>
+</html>
